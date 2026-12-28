@@ -186,6 +186,11 @@
   }
 
   const label = id => `${id} ${esc(names[id] || '')}`;
+  function planLink(me, partner) {
+    const q = new URLSearchParams({ season: $('season').value, region: $('region').value, event: ev.code, team: me, partner });
+    if ($('overlap').checked) q.set('overlap', '1');
+    return '../match-plan/index.html?' + q;
+  }
   function pickRun() {
     if (!model || !ev) return;
     const me = +$('me').value, out = $('picks');
@@ -207,7 +212,7 @@
         <div class="who"><h3>${label(r.id)}</h3>
           <div class="chips">${why.join('') || chip('Close to an average partner on every task', '')}</div>
           <p class="note">${r.n} matches of data${r.n < 4 ? ' <b>(very little, could be wrong)</b>' : ''}. Compared with an average partner: ${r.gain >= 0 ? '+' : ''}${Math.round(r.gain * 100)} points of win chance. Likely opponents: ${r.opponents.join(', ')}.</p>
-          <div class="pickbtns"><button type="button" class="btn small" data-sim="${r.id}" data-opp="${r.opponents.slice(0, 2).join('-')}">Simulate this match</button><button type="button" class="btn small" data-take="${r.id}">Mark as taken</button></div></div>
+          <div class="pickbtns"><a class="btn small gold" href="${esc(planLink(me, r.id))}">Plan a match with this partner</a><button type="button" class="btn small" data-sim="${r.id}" data-opp="${r.opponents.slice(0, 2).join('-')}">Simulate this match</button><button type="button" class="btn small" data-take="${r.id}">Mark as taken</button></div></div>
         <div class="odds"><b>${pct(r.win)}</b><span class="note">win chance</span><b>${Math.round(r.score)}</b><span class="note">your alliance score</span></div></li>`;
     };
     out.innerHTML = `<section class="card" style="margin-top:16px"><h2>Best partners for ${label(me)}</h2>

@@ -4,6 +4,9 @@ Free tools for FIRST Tech Challenge teams, made by **FTC Team 38765 Rubber Ducks
 Open source under the MIT license.
 
 ## Features
+- **Match Plan** (`match-plan/`): pick your alliance partner and get a one-screen, phone-first plan you can both
+  agree on in the queue: who does what in auto, teleop and endgame, expected score and win chance, opponent
+  notes, warnings, and three lines to say out loud. Share it as a link, copy it as text or print it.
 - **Portfolio Checker** (`portfolio/`): drop in your engineering portfolio PDF and get a pass / check / fail
   scorecard for the portfolio rules, page numbers for every finding, a page-by-award coverage grid and a
   downloadable report. The file never leaves your device.
@@ -17,6 +20,10 @@ Open source under the MIT license.
   the same view; your last season and region are remembered.
 
 ## Screenshots
+| Match Plan (phone) |
+|---|
+| <img src="docs/screens/match-plan.png" alt="Match Plan on a phone" width="390"> |
+
 | Portfolio Checker (built-in made-up sample) | Alliance Picker |
 |---|---|
 | ![Portfolio Checker](docs/screens/portfolio-checker.png) | ![Alliance Picker](docs/screens/alliance-picker.png) |
@@ -26,6 +33,32 @@ Open source under the MIT license.
 | ![Home](docs/screens/home.png) | ![Match simulator](docs/screens/simulator.png) | ![Analytics](docs/screens/analytics.png) |
 
 ## How each tool works
+
+### Match Plan
+Choose a season, region, event, your team and your partner, and optionally the two opponents. When FTC Scout has
+the event's match schedule, you can pick a match from it instead and your next unplayed one is filled in. The
+Alliance Picker also links here ("Plan a match with this partner"). Your team number is remembered in your browser.
+
+- **Yes/no tasks** (leave, park): both robots do them. The card shows how often each team actually did each one and
+  highlights anything under 50%.
+- **Alliance-scored tasks:** the model estimates each robot's share and the stronger robot leads. If one robot would
+  lead everything in a period, the other takes the task where the two are closest, when it brings at least 30% of
+  the points.
+- **Score and win chance** come from the same model and seeded simulation as the Match simulator.
+- **Opponents:** strongest tasks, penalty points given away, consistency and one "watch out for" line.
+
+Limits:
+- It only sees past scores per task from match data, not field position, collisions, defense, driver skill or
+  changes made since a team's last event.
+- The model adds two robots together. It has no evidence that splitting tasks scores more, so "the plan" and
+  "both do everything" give the same score by default. The optional switch assumes two hive-tipping robots lose
+  half of the weaker one's tips unless one leads. That is an untested guess and it is off by default.
+- The data does not say which task causes a penalty, or where a robot starts.
+- Per-robot shares of alliance tasks are estimates and are much less certain than the yes/no rates, especially
+  with few matches.
+- A season needs a `periods` entry in `SEASONS`; without one the page says the tasks are not defined.
+- "Next match" depends on FTC Scout having the schedule. It was tested with a simulated upcoming match, because
+  no real unplayed schedule was available when this was built.
 
 ### Portfolio Checker
 [pdf.js](https://mozilla.github.io/pdf.js/) reads the PDF inside your browser. The checks are in
@@ -80,11 +113,13 @@ Hosting these pages does not deploy the analytics Worker. For that, follow
   can connect. The downloaded report can contain names found in your file, so share it carefully.
 - **Simulator and Alliance Picker:** they talk to FTC Scout (and Google Fonts). Your team choices are in the page
   address; only the last season and region are saved in your browser's local storage.
+- **Match Plan:** talks to FTC Scout (and Google Fonts). Team choices are in the page address; your team number,
+  last season and last region are saved in your browser's local storage.
 - **Analytics kit:** uses no cookies or browser storage, never stores IP addresses, and has no way to identify or
   name an individual visitor. It reports totals only.
 
 ## Adding a season
-Describe the scoring in `SEASONS` in `simulator/model.js`, and list the FTC Scout score fields in `FIELDS`
+Describe the scoring (and which tasks are auto, teleop and endgame) in `SEASONS` in `simulator/model.js`, and list the FTC Scout score fields in `FIELDS`
 in `simulator/data.js`.
 
 ## About the model

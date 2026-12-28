@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Plan: who does what with your FTC alliance partner</title>
+<meta name="description" content="A one-screen plan for two FIRST Tech Challenge alliance partners: who does what in auto, teleop and endgame, from FTC Scout match data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+main{padding-top:20px}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)}
+#plan,#summary,#setup,#plan .actions{max-width:640px}
+#summary{display:flex;justify-content:flex-end;margin:0 0 6px}
+#card{padding:10px 12px;border:2px solid var(--ink);border-top:6px solid var(--gold);font-size:1rem;line-height:1.3;color:#000}
+#card h2{font-size:1.3rem;font-weight:800;margin:0}
+#card h2 em{font-style:normal;color:var(--red);white-space:nowrap}
+#card h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 3px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+#card p{margin:0 0 4px}
+.sub{font-size:.85rem;color:#444}
+.t0,.t1{white-space:nowrap}
+h2 .t0,thead .t0{box-shadow:inset 0 -.35em var(--gold)}
+h2 .t1,thead .t1{box-shadow:inset 0 -.35em #a9c6f5}
+.nums{display:flex;gap:18px;margin:4px 0 0}
+.nums b{display:block;font:800 1.9rem/1.05 Montserrat,sans-serif}
+.nums span,.vs,.facts,.limit{font-size:.8rem;color:#444}
+.say,.risks{margin:0;padding-left:18px}
+.say li{font-size:1.02rem;font-weight:700;margin-bottom:3px}
+.risks li{font-size:.88rem;margin-bottom:2px}
+.roles{font-size:.95rem;table-layout:fixed}
+.roles th,.roles td{padding:3px 2px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.roles th:first-child{text-align:left;width:33%;font-weight:600}
+.roles thead th:nth-child(2){width:21%}
+.roles small{display:inline-block;margin-left:3px;font-size:.66rem;font-weight:400;color:#444;line-height:1.1}
+.roles .period th{font:800 .75rem Montserrat,sans-serif;letter-spacing:.08em;background:#111;color:#fff;text-align:left;padding:2px 6px}
+.roles .who{font-weight:700;font-size:.85rem}
+.roles .tag span{display:inline-block;border-radius:7px;padding:1px 6px}
+.roles .t0 span{background:var(--gold)}.roles .t1 span{background:#cfdffa}
+.roles .lead{font-weight:800;font-size:1.05rem}
+.roles .low{background:var(--red-bg);color:#7d1a14;font-weight:700}
+.roles .low small{color:#7d1a14}
+.opp{margin-bottom:5px}
+.opp summary{cursor:pointer;min-height:32px}
+.limit{margin-top:10px!important;border-top:1px solid var(--line);padding-top:6px}
+#text{white-space:pre-wrap;font-size:.82rem;line-height:1.45;margin:10px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;min-height:44px}.check input{width:20px;min-height:20px;height:20px;margin:2px 0 0;flex:none}
+@media (max-width:760px){main{padding-top:14px}#plan .actions .btn{flex:1 1 40%}}
+@media print{
+  @page{size:5.5in 8.5in;margin:.25in}
+  body{background:#fff;font-size:8pt}
+  .top,footer,.skip,.noprint,#setup,#summary,#status{display:none!important}
+  main,.wrap{padding:0!important;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #plan{max-width:none}
+  #card{border:0;border-top:4px solid var(--gold);border-radius:0;padding:4px 0 0;font-size:8.5pt;line-height:1.22}
+  #card h2{font-size:13pt}
+  #card h3{font-size:7.5pt;margin:5px 0 2px}
+  .nums b{font-size:17pt}.nums{margin:2px 0}
+  .nums span,.vs,.facts,.limit,.sub{font-size:7pt}
+  .say li{font-size:9pt;margin-bottom:1px}
+  .risks li{font-size:7.5pt;margin:0}
+  .roles{font-size:8pt}.roles th,.roles td{padding:1px 2px}
+  .roles .who,.roles .lead{font-size:8pt}.roles small{font-size:6.5pt}
+  .opp summary{list-style:none;min-height:0}.opp summary::-webkit-details-marker{display:none}
+  .opp{margin-bottom:2px}.limit{margin-top:4px!important;padding-top:2px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../simulator/index.html">Simulator</a><a href="../simulator/index.html?mode=pick">Alliance Picker</a><a href="../match-plan/index.html" aria-current="page">Match Plan</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="noprint" id="intro">
+<h1>Match Plan</h1>
+<p class="lede" id="lede">Agree on who does what with your alliance partner in 60 seconds.</p>
+</div>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+<div id="setup">
+<section class="card" aria-labelledby="h-event">
+  <h2 id="h-event">1. Pick your event</h2>
+  <div class="grid g3">
+    <div><label for="season">Season</label><select id="season"></select></div>
+    <div><label for="region">Region</label><select id="region" disabled></select></div>
+    <div><label for="event">Event</label><select id="event" disabled></select></div>
+  </div>
+</section>
+<section class="card" id="teams" style="margin-top:12px" hidden aria-labelledby="h-teams">
+  <h2 id="h-teams">2. Who is playing</h2>
+  <div class="grid g2">
+    <div><label for="me">Your team</label><select id="me"></select></div>
+    <div id="matchbox" hidden><label for="match">Match from the schedule</label><select id="match"></select></div>
+    <div><label for="partner">Your partner</label><select id="partner"></select></div>
+  </div>
+  <p class="note" id="nosched" style="margin:8px 0 0" hidden>FTC Scout has no schedule for your team at this event yet, so pick the teams below.</p>
+  <div class="grid g2" style="margin-top:16px">
+    <div><label for="o1">Opponent 1 (optional)</label><select id="o1"></select></div>
+    <div><label for="o2">Opponent 2 (optional)</label><select id="o2"></select></div>
+  </div>
+  <p class="status" id="need" hidden></p>
+  <button type="button" class="btn gold" id="show" style="margin-top:16px">Show plan</button>
+</section>
+</div>
+<div id="status" class="status busy" role="status" aria-live="polite">Loading regions from FTC Scout…</div>
+<button class="btn" id="retry" hidden>Try again</button>
+
+<div id="summary" class="noprint" hidden><b id="summarytext" class="sr"></b><button type="button" class="btn small" id="change">Change teams</button></div>
+<div id="plan" hidden>
+  <article class="card" id="card" aria-label="Plan card"></article>
+  <div class="noprint">
+    <div class="actions">
+      <button type="button" class="btn gold" id="share">Share plan</button>
+      <button type="button" class="btn gold" id="copy">Copy as text</button>
+      <button type="button" class="btn" id="print">Print card</button>
+      <button type="button" class="btn" id="flip">Flip the plan</button>
+      <a class="btn" id="simlink" href="../simulator/index.html">Open in simulator</a>
+    </div>
+    <div class="card" id="overlapbox" style="margin-top:12px"><label class="check"><input type="checkbox" id="overlap"> Assume two robots tipping the hive get in each other's way unless one leads (an untested guess, off by default)</label></div>
+    <details class="card" id="textbox" style="margin-top:12px"><summary><b>Text version</b></summary><pre id="text"></pre></details>
+    <details class="card" style="margin-top:12px"><summary><b>How the plan is made, and what it cannot see</b></summary>
+      <ul style="margin:12px 0 0;padding-left:18px">
+        <li>Yes/no tasks show how often each team actually did them. Both robots do them.</li>
+        <li>For things the whole alliance scores, the model estimates each robot's share from all its matches. The stronger robot leads. If one robot would lead everything in a period, the other takes the task where the two are closest (when it brings at least 30% of the points).</li>
+        <li>The model adds two robots together. It has not learned that any way of splitting tasks scores more.</li>
+        <li>Consistency is how far a team's alliance scores land from the model's expectation. A partner's good or bad day is mixed in.</li>
+        <li>It only sees past scores per task. It does not see field position, start position, colliding paths, defense, driver skill, or repairs made since the last event. Trust what your partner tells you over this page.</li>
+      </ul></details>
+  </div>
+</div>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="../assets/combo.js"></script>
+<script src="../simulator/regions.js"></script>
+<script src="../simulator/model.js"></script>
+<script src="../simulator/data.js"></script>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

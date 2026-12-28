@@ -27,23 +27,26 @@
 
   const eventFields = season => `code name start end type remote
     teams { teamNumber team { name } }
-    matches { id hasBeenPlayed tournamentLevel actualStartTime scheduledStartTime
+    matches { id description hasBeenPlayed tournamentLevel actualStartTime scheduledStartTime
       teams { teamNumber alliance station surrogate noShow }
       scores { ... on MatchScores${season} { red { ${FIELDS[season][0]} } blue { ${FIELDS[season][0]} } } } }`;
 
   function shape(season, e) {
-    const vec = FIELDS[season][1], rows = [], lineups = [];
+    const vec = FIELDS[season][1], rows = [], lineups = [], schedule = [];
     for (const m of e.matches || []) {
       const side = a => ['One', 'Two'].map(st => { const t = m.teams.find(x => x.alliance === a && x.station === st); return t ? (t.surrogate ? -t.teamNumber : t.teamNumber) : 0; });
       const red = side('Red'), blue = side('Blue');
-      if (red.every(Boolean) && blue.every(Boolean)) lineups.push([...red, ...blue].map(Math.abs));
+      if (red.every(Boolean) && blue.every(Boolean)) {
+        lineups.push([...red, ...blue].map(Math.abs));
+        schedule.push({ label: m.description || 'Match ' + m.id, played: !!m.hasBeenPlayed, when: Date.parse(m.scheduledStartTime) || 0, red: red.map(Math.abs), blue: blue.map(Math.abs) });
+      }
       if (!m.hasBeenPlayed || !m.scores || !m.scores.red || !m.scores.blue) continue;
       const when = Date.parse(m.actualStartTime || m.scheduledStartTime || e.start) || Date.parse(e.start) || 0;
       rows.push([m.id, when, red, blue, vec(m.scores.red), vec(m.scores.blue), m.tournamentLevel === 'Quals' ? 0 : 1, m.teams.filter(t => t.noShow).map(t => t.teamNumber), e.code]);
     }
     const names = {};
     (e.teams || []).forEach(t => names[t.teamNumber] = t.team ? t.team.name : '');
-    return { code: e.code, name: e.name, start: e.start, end: e.end, type: e.type, teams: Object.keys(names).map(Number).sort((a, b) => a - b), names, rows, lineups };
+    return { code: e.code, name: e.name, start: e.start, end: e.end, type: e.type, teams: Object.keys(names).map(Number).sort((a, b) => a - b), names, rows, lineups, schedule };
   }
 
   async function regions() {

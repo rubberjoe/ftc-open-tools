@@ -8,7 +8,8 @@
      robot:  yes/no tasks done by each robot   [key, label, points, vecIndexRobot1, vecIndexRobot2]
      shared: counts earned by the alliance     [key, label, pointsEach, vecIndex]
      fouls:  penalties, which score for the other side  [key, label, pointsEach, vecIndex]
-     pairs:  shared keys where two partners might get in each other's way (used only if opt.gamma > 0)
+     periods: which keys are AUTO / TELEOP / ENDGAME (used by Match Plan)
+    pairs:  shared keys where two partners might get in each other's way (used only if opt.gamma > 0)
 */
 (function (root) {
   const SEASONS = {
@@ -18,6 +19,7 @@
       shared: [['atip', 'Auto hive tips', 20, 4], ['dtip', 'Driver hive tips', 20, 5], ['pn', 'Pollen + nectar', 2, 6], ['gd', 'Garden', 1, 7]],
       fouls: [['maj', 'Major fouls', 20, 10], ['min', 'Minor fouls', 5, 11]],
       pairs: ['atip', 'dtip'],
+      periods: [['AUTO', ['leave', 'apark', 'atip']], ['TELEOP', ['dtip', 'pn', 'gd']], ['ENDGAME', ['epark']]],
     },
     2025: {
       name: '2025-26 DECODE',
@@ -26,6 +28,7 @@
         ['dpat', 'TeleOp pattern points', 1, 5], ['depot', 'Depot points', 1, 6], ['base', 'Base return points', 1, 7]],
       fouls: [['maj', 'Major fouls', 15, 8], ['min', 'Minor fouls', 5, 9]],
       pairs: [],
+      periods: [['AUTO', ['leave', 'aart', 'apat']], ['TELEOP', ['dart', 'dpat', 'depot']], ['ENDGAME', ['base']]],
     },
   };
   // defaults tuned by back-testing Illinois matches from the 2026-27 season
