@@ -1,0 +1,18 @@
+name = "team-analytics"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Your website(s) that may send events. Scheme + host only, comma separated.
+ALLOWED_ORIGINS = "https://YOUR_SITE_DOMAIN"
+# Where you open the dashboard from (may be the same as your site).
+DASHBOARD_ORIGINS = "https://YOUR_DASHBOARD_DOMAIN"
+RETENTION_DAYS = "400"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "team-analytics"
+database_id = "YOUR_DATABASE_ID"
+
+[triggers]
+crons = ["17 9 * * *"]

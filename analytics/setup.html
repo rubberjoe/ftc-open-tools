@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics setup guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,Consolas,monospace}</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">FTC <span>Open Tools</span></a><nav aria-label="Main"><a href="index.html">Back to the dashboard</a></nav></div></header>
+<main><div class="wrap">
+<div class="card"><pre id="doc">Loading the guide… If it does not appear, open <a href="kit/README.md">kit/README.md</a>.</pre></div>
+<p class="note" style="margin-top:12px">Files: <a href="kit/track.js" download>track.js</a>, <a href="kit/worker.js" download>worker.js</a>, <a href="kit/schema.sql" download>schema.sql</a>, <a href="kit/wrangler.toml" download>wrangler.toml</a></p>
+</div></main>
+<script>fetch('kit/README.md').then(r => r.ok ? r.text() : Promise.reject()).then(t => document.getElementById('doc').textContent = t).catch(() => {});</script>
+</body>
+</html>

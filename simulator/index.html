@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTC match simulator</title>
+<meta name="description" content="Predict FIRST Tech Challenge match scores and win chances from FTC Scout data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+fieldset{border:1px solid var(--line);border-top:5px solid;border-radius:12px;padding:12px 16px 16px;margin:0;min-width:0}
+fieldset.red{border-top-color:var(--red)}fieldset.blue{border-top-color:var(--blue)}
+legend{font:700 1rem Montserrat,sans-serif;padding:0 6px}
+fieldset label{margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.add{display:flex;gap:8px;margin-left:auto}.add input{width:130px}
+.bar{display:flex;border-radius:10px;overflow:hidden;gap:2px;margin:6px 0 14px;font-weight:700;color:#fff}
+.bar span{padding:8px 10px;white-space:nowrap;min-width:fit-content}
+.bar .r{background:var(--red)}.bar .b{background:var(--blue);text-align:right}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.score div{border-radius:12px;padding:14px}
+.score .r{background:var(--red-bg);color:var(--red)}.score .b{background:var(--blue-bg);color:var(--blue)}
+.score strong{display:block;font:800 clamp(2.4rem,9vw,3.6rem)/1.1 Montserrat,sans-serif}
+.hist{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-width:1px}.hist i.r{background:var(--red)}.hist i.z{background:#888}
+.axis{display:flex;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats b{display:block;font:800 1.6rem Montserrat,sans-serif}
+#result table td,#result table th{padding:7px 5px}
+@media (max-width:760px){.add{margin-left:0;width:100%}.add input{flex:1}#result table{font-size:.8rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../simulator/index.html" aria-current="page">Simulator</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<h1>Match simulator</h1>
+<p class="lede">Choose an event and four teams. Predictions are estimates from past match results, not promises.</p>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+<section class="card" aria-labelledby="h-pick">
+  <h2 id="h-pick">1. Pick an event</h2>
+  <div class="grid g3">
+    <div><label for="season">Season</label><select id="season"></select></div>
+    <div><label for="region">Region</label><select id="region" disabled></select></div>
+    <div><label for="event">Event</label><select id="event" disabled></select></div>
+  </div>
+  <div id="status" class="status busy" role="status" aria-live="polite">Loading regions from FTC Scout…</div>
+  <button class="btn" id="retry" hidden>Try again</button>
+</section>
+<form id="teamsform" hidden>
+<section class="card" style="margin-top:16px" aria-labelledby="h-teams">
+  <h2 id="h-teams">2. Pick the alliances</h2>
+  <div class="grid g2">
+    <fieldset class="al red"><legend>Red alliance</legend>
+      <label for="t0">Red team 1</label><select id="t0"></select>
+      <label for="t1">Red team 2</label><select id="t1"></select></fieldset>
+    <fieldset class="al blue"><legend>Blue alliance</legend>
+      <label for="t2">Blue team 1</label><select id="t2"></select>
+      <label for="t3">Blue team 2</label><select id="t3"></select></fieldset>
+  </div>
+  <div class="actions">
+    <button class="btn gold" type="submit">Predict match</button>
+    <button class="btn" type="button" id="swap">Swap sides</button>
+    <div class="add"><label for="addnum" class="sr">Add a team by number</label><input id="addnum" inputmode="numeric" placeholder="Add team #" maxlength="6"><button class="btn" type="button" id="add">Add</button></div>
+  </div>
+</section>
+</form>
+<div id="result" aria-live="polite"></div>
+<section class="card" id="accbox" style="margin-top:16px" hidden aria-labelledby="h-acc">
+  <h2 id="h-acc">How often is it right?</h2>
+  <div id="accuracy"></div>
+</section>
+<details class="card" style="margin-top:16px">
+  <summary><b>How the model works</b></summary>
+  <p style="margin-top:12px">For each robot it estimates how often it does the yes/no tasks (such as leaving in auto). For things the whole alliance scores, it splits credit between partners with a regularized regression over every match in the region, weighting recent matches more. That is blended 50/50 with the same estimate made from total points. Penalties a team tends to commit add to the other side. The score range comes from 10,000 random draws.</p>
+  <p>Accuracy is tested honestly: each past match is predicted using only matches played on earlier days. The default settings were tuned on 2026-27 Illinois matches, so treat other seasons and regions as rougher estimates and check the accuracy box.</p>
+  <p class="note">Match data comes from <a href="https://ftcscout.org" rel="noopener">FTC Scout</a>. Your picks stay in your browser.</p>
+</details>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="model.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
