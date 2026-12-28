@@ -30,6 +30,14 @@ fieldset label{margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stats b{display:block;font:800 1.6rem Montserrat,sans-serif}
 #result table td,#result table th{padding:7px 5px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;min-height:44px}.check input{width:20px;min-height:20px;height:20px;margin:2px 0 0;flex:none}
+.picks{list-style:none;padding:0;margin:0 0 12px}
+.pick{display:grid;grid-template-columns:40px minmax(0,1fr) 120px;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.rank{font:800 1.4rem Montserrat,sans-serif}.pick:first-child .rank{background:var(--gold);border-radius:10px;text-align:center;height:40px;line-height:40px}
+.pick h3{margin-bottom:6px;overflow-wrap:anywhere}.pick .note{margin:6px 0 8px}
+.odds{text-align:right}.odds b{display:block;font:800 1.7rem/1.2 Montserrat,sans-serif}.odds span{display:block;margin-bottom:8px}
+.pickbtns{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:760px){.pick{grid-template-columns:34px minmax(0,1fr)}.odds{grid-column:2;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}.odds span{margin:0}}
 @media (max-width:760px){.add{margin-left:0;width:100%}.add input{flex:1}#result table{font-size:.8rem}}
 </style>
 </head>
@@ -37,12 +45,13 @@ fieldset label{margin-top:10px}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
-  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../simulator/index.html" aria-current="page">Simulator</a><a href="../analytics/index.html">Analytics</a></nav>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../simulator/index.html" data-mode="sim" aria-current="page">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../analytics/index.html">Analytics</a></nav>
 </div></header>
 <main id="main"><div class="wrap">
 
-<h1>Match simulator</h1>
-<p class="lede">Choose an event and four teams. Predictions are estimates from past match results, not promises.</p>
+<div class="tabs" role="group" aria-label="Tool"><button type="button" id="tab-sim" aria-pressed="true">Match simulator</button><button type="button" id="tab-pick" aria-pressed="false">Alliance Picker</button></div>
+<h1 id="title">Match simulator</h1>
+<p class="lede" id="lede">Choose an event and four teams. Predictions are estimates from past match results, not promises.</p>
 <noscript><p class="status error">This tool needs JavaScript.</p></noscript>
 <section class="card" aria-labelledby="h-pick">
   <h2 id="h-pick">1. Pick an event</h2>
@@ -72,7 +81,16 @@ fieldset label{margin-top:10px}
   </div>
 </section>
 </form>
+<form id="pickform" hidden onsubmit="return false">
+<section class="card" style="margin-top:16px" aria-labelledby="h-me">
+  <h2 id="h-me">2. Pick your team</h2>
+  <div class="grid g2"><div><label for="me">Your team</label><select id="me"></select></div>
+  <div id="overlapbox"><label class="check"><input type="checkbox" id="overlap"> Assume two hive-tipping robots get in each other's way a little (an untested guess, off by default)</label></div></div>
+</section>
+</form>
 <div id="result" aria-live="polite"></div>
+<div id="picks" aria-live="polite"></div>
+<p class="actions"><button class="btn" type="button" id="share">Copy link to this view</button></p>
 <section class="card" id="accbox" style="margin-top:16px" hidden aria-labelledby="h-acc">
   <h2 id="h-acc">How often is it right?</h2>
   <div id="accuracy"></div>
@@ -81,11 +99,15 @@ fieldset label{margin-top:10px}
   <summary><b>How the model works</b></summary>
   <p style="margin-top:12px">For each robot it estimates how often it does the yes/no tasks (such as leaving in auto). For things the whole alliance scores, it splits credit between partners with a regularized regression over every match in the region, weighting recent matches more. That is blended 50/50 with the same estimate made from total points. Penalties a team tends to commit add to the other side. The score range comes from 10,000 random draws.</p>
   <p>Accuracy is tested honestly: each past match is predicted using only matches played on earlier days. The default settings were tuned on 2026-27 Illinois matches, so treat other seasons and regions as rougher estimates and check the accuracy box.</p>
+  <p><b>Alliance Picker:</b> each possible partner is paired with you and predicted against every pair from the four strongest other teams. The chips show how many points that partner adds on each task compared with an average team. The model mostly adds robots together, so it cannot see driver skill, defense, or whether two robots' paths collide. Use it to build a short list, then scout.</p>
   <p class="note">Match data comes from <a href="https://ftcscout.org" rel="noopener">FTC Scout</a>. Your picks stay in your browser.</p>
 </details>
 </div></main>
 <footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="../assets/combo.js"></script>
+<script src="regions.js"></script>
 <script src="model.js"></script>
+<script src="picker.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

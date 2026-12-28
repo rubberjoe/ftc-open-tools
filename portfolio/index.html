@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: https://cdn.jsdelivr.net; worker-src blob: https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data: blob:; img-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
+<title>FTC Portfolio Checker: check your engineering portfolio in your browser</title>
+<meta name="description" content="Drop in your FTC engineering portfolio PDF and check page count, page size, file size, small text, links, names and award coverage. The file never leaves your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.card{margin-top:16px}
+.drop{border:2px dashed #888;border-radius:var(--radius);background:#fff;padding:28px 18px;text-align:center}
+.drop.over{border-color:var(--ink);background:#fff6da}
+.drop .actions{justify-content:center}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop input:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+.drop label{margin:0;font-size:.95rem}
+.private{border-left:5px solid var(--gold);padding-left:14px}
+.badge{display:inline-block;min-width:62px;text-align:center;padding:2px 9px;border-radius:999px;font:700 .75rem/1.7 Montserrat,sans-serif;border:1px solid;white-space:nowrap}
+.badge.pass{background:#e6f4ea;border-color:#b7dcc0;color:#14542a}.badge.check{background:#fff1c2;border-color:#e8cf75;color:#5c4400}
+.badge.fail{background:var(--red-bg);border-color:#e9a9a4;color:#7d1a14}.badge.na{background:#eee;border-color:#ccc;color:#444}
+.scorelist{list-style:none;padding:0;margin:0}
+.scorelist a{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.scorelist a:hover b{text-decoration:underline}.scorelist .badge{justify-self:start}
+.rule{border-top:1px solid var(--line);padding:16px 0 4px;overflow-wrap:anywhere}
+.ref{font:600 .75rem Inter,sans-serif;color:var(--muted);margin-left:4px}
+.heat td,.heat th{text-align:center;padding:5px 4px;border:2px solid #fff}.heat th:first-child{text-align:left;white-space:nowrap}
+.heat td.s1{background:#fde9a9}.heat td.s2{background:var(--gold)}.heat td.heavy{font-weight:700;color:var(--red)}.heat tr.off{color:var(--muted)}
+.award{border-top:3px solid var(--gold);padding-top:12px;min-width:0;overflow-wrap:anywhere}.award ul{padding-left:18px;margin:0 0 8px}.award li{margin-bottom:6px}.award li.no{color:var(--muted)}
+@media (max-width:760px){.heat{font-size:.75rem}.heat thead th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left}.heat td,.heat th{padding:4px 1px}.heat th:first-child{white-space:normal}.scorelist a{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media print{.top,footer,.intro,.actions,.skip,#status{display:none!important}body{background:#fff}main{padding:0}.card{border:0;padding:0;break-inside:auto}.rule,tr,.award,.scorelist li{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../portfolio/index.html" aria-current="page">Portfolio Checker</a><a href="../simulator/index.html">Simulator</a><a href="../simulator/index.html?mode=pick">Alliance Picker</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<div class="intro">
+<h1>Portfolio Checker</h1>
+<p class="lede">Drop in your engineering portfolio and find rule problems before the judges do. Based on rule A201 and the award criteria in the 2026-27 Competition Manual.</p>
+<p class="private"><b>Your file stays on your device.</b> It is read by your browser and is never uploaded, saved or sent anywhere. The only things downloaded are the page itself, fonts and the open-source PDF reader.</p>
+<div class="drop" id="drop">
+  <p><b>Drop your portfolio PDF here</b></p>
+  <div class="actions"><input type="file" id="file" accept="application/pdf,.pdf"><label for="file" class="btn gold">Choose a PDF</label><button class="btn" type="button" id="demo">Try it on a sample</button></div>
+  <p class="note" style="margin:12px 0 0">The sample is a made-up 4-page portfolio with a few problems on purpose.</p>
+</div>
+</div>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+<div id="out"></div>
+<details class="card intro">
+  <summary><b>What it checks, and what it cannot</b></summary>
+  <p style="margin-top:12px">Checked: page count, cover page, page size, file size, text under 10 pt (estimated), links and video mentions, dates before 2026, likely full names and contact details, an AI credit line, very wordy pages, and which pages seem to address each award.</p>
+  <p>Not checked: color contrast, anything inside an image (including scanned or flattened pages), whether a QR code is in a picture, permissions for photos, or how good your work is. A pass here does not guarantee your portfolio meets the rules. Read <a href="https://ftc-resources.firstinspires.org/ftc/game/manual" rel="noopener">the Competition Manual</a>, including team updates, which can change these rules.</p>
+</details>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="checks.js"></script>
+<script src="sample.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
