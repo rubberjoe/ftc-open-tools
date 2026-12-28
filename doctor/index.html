@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'">
+<title>Robot Doctor: why did your FTC robot stop? | FTC Open Tools</title>
+<meta name="description" content="Drop in your FTC Robot Controller log and get a plain-language explanation of disconnects, brownouts, crashes and Wi-Fi drops. Runs in your browser; the file is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="doctor.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../simulator/index.html">Simulator</a><a href="../simulator/index.html?mode=pick">Alliance Picker</a><a href="index.html" aria-current="page">Robot Doctor</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<h1>Robot Doctor</h1>
+<p class="lede">Your robot writes down what went wrong. Drop in its log and get the story in plain words, op mode by op mode: disconnects, brownouts, crashes, Wi-Fi drops and more.</p>
+<p class="note"><b>Your file stays on your device.</b> It is read by your browser and never uploaded. The doctor only recognizes known patterns, so it can miss things, and a clean result does not prove the robot is fine.</p>
+
+<section class="card drop" id="drop" aria-labelledby="pick-h">
+  <h2 id="pick-h">Add your log</h2>
+  <p>Drag one or more <code>.txt</code> or <code>.log</code> files here, or choose them. Older rotated files can go in together.</p>
+  <div class="actions">
+    <label class="btn gold" for="file">Choose log file</label>
+    <input type="file" id="file" class="sr" multiple accept=".txt,.log,.logcat,.1,.2,.3,.4,text/plain">
+    <button class="btn" id="sample" type="button">Try a sample</button>
+  </div>
+  <details class="paste"><summary>Or paste log text</summary>
+    <label for="text">Log text</label>
+    <textarea id="text" rows="6" spellcheck="false"></textarea>
+    <div class="actions"><button class="btn" id="paste-go" type="button">Read pasted text</button></div>
+  </details>
+</section>
+
+<p class="status" id="status" role="status" hidden></p>
+
+<div id="results" hidden>
+  <p class="status sample-note" id="sample-note" hidden>This is a <b>constructed example</b>, not a real robot's log. It uses real log line formats with made-up times and values.</p>
+  <section class="verdict card" aria-live="polite">
+    <p class="kicker">Most likely reason your robot stopped</p>
+    <h2 id="verdict" tabindex="-1"></h2>
+    <p id="verdict-sub"></p>
+    <div class="actions"><button class="btn small" id="copy" type="button">Copy summary for your team</button></div>
+    <p class="note" id="meta"></p>
+  </section>
+
+  <section id="repeat-box" hidden>
+    <h2>Across this log</h2>
+    <p class="note">Problems that keep coming back are the ones to fix first.</p>
+    <div class="chips" id="repeat"></div>
+  </section>
+
+  <section>
+    <h2>Find the match</h2>
+    <p class="note">Each op mode that was started is listed. A red mark means a problem likely to stop the robot.</p>
+    <div class="runs" id="runs"></div>
+  </section>
+
+  <section id="detail" aria-live="polite"></section>
+</div>
+
+<section class="help">
+  <h2>How to get your log</h2>
+  <p class="note">Pull it soon after the problem: old entries get rotated away. Check that the robot's date and time are right so you can match entries to a match.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Web page (Control Hub)</h3><ol>
+      <li>Connect your laptop to the Control Hub's Wi-Fi.</li>
+      <li>Open the Robot Controller Console in a browser and select <b>Manage</b>.</li>
+      <li>Click <b>Download Logs</b>. Look for <code>robotControllerLog.txt</code> in Downloads.</li></ol>
+      <p class="note"><a href="https://docs.revrobotics.com/duo-control/managing-the-control-system/downloading-log-file">REV docs: downloading log files</a></p></div>
+    <div class="card"><h3>USB cable</h3><ol>
+      <li>Power the Control Hub from 12V.</li>
+      <li>Plug USB-C from the top of the hub into your computer.</li>
+      <li>Open <b>Control Hub v1.0 &gt; Internal shared storage</b> (on a Mac, use Android File Transfer). The logs are at this level.</li></ol>
+      <p class="note">The REV Hardware Client (Windows) can also view and download them. <a href="https://ftc-docs.firstinspires.org/control_system_troubleshooting/using_log_files/using-log-files.html">FIRST docs: using log files</a></p></div>
+    <div class="card"><h3>adb (any computer)</h3>
+      <p>With platform-tools installed and the device connected:</p>
+      <pre>adb devices
+adb pull /sdcard/ftcRobotControllerLog.txt</pre>
+      <p>Driver Station log:</p>
+      <pre>adb pull /sdcard/ftcDriverStationLog.txt</pre>
+      <p class="note">The file name may have a number added. The Robot Controller app also has <b>View logs</b> in its menu, but that is a shortened view; copy the full file.</p></div>
+  </div>
+  <div class="card tip"><h3>Want a battery voltage graph?</h3>
+    <p>The SDK does not write voltage to the log on its own. Add this to your loop (once or twice a second is plenty) and Robot Doctor will plot it:</p>
+<pre>import com.qualcomm.robotcore.util.RobotLog;
+// ...
+double volts = hardwareMap.voltageSensor.iterator().next().getVoltage();
+RobotLog.d("Battery: %.2f", volts);</pre></div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i> or REV Robotics. <a href="PATTERNS.md">What it looks for, with sources</a>.</div></footer>
+<script src="patterns.js"></script>
+<script src="parser.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
