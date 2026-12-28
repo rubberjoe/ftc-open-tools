@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanism Calculator for FTC motors</title>
+<meta name="description" content="Drivetrain speed, arm torque, slide lift speed and flywheel speed for common FIRST Tech Challenge motors, with the math shown.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+main{padding-top:20px}
+h1{font-size:clamp(1.6rem,6vw,2.6rem)}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;margin-top:10px}
+.stage{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:8px 10px;min-width:0}
+.stat span,.stat small{display:block;font-size:.78rem;color:var(--muted)}
+.stat b{display:block;font:800 1.45rem/1.3 Montserrat,sans-serif;overflow-wrap:anywhere}
+.status.w-good{background:#e6f4ea;border-color:#b7dcc0;color:#14542a}
+.status.w-bad{background:var(--red-bg);border-color:#e9a9a4;color:#7d1a14}
+#steps li{margin-bottom:10px}
+#steps code{display:block;font-size:.85rem;background:#f0f0ec;border-radius:8px;padding:6px 8px;margin-top:4px;overflow-wrap:anywhere}
+#text{width:100%;min-height:220px;font:.8rem/1.45 ui-monospace,Consolas,monospace;padding:8px;margin-top:8px}
+section.card{margin-top:16px}
+@media (max-width:760px){.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:22px}.cols{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../forecast/index.html">Event Forecaster</a><a href="../practice/index.html">Practice Match</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../mechanism/index.html" aria-current="page">Mechanism Calc</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<h1>Mechanism Calculator</h1>
+<p class="lede">Check a drivetrain, arm, slide or flywheel before you build it, and see the math for your portfolio.</p>
+<div class="tabs" role="group" aria-label="Mechanism type">
+  <button type="button" data-mode="drive">Drivetrain</button><button type="button" data-mode="arm">Arm</button><button type="button" data-mode="slide">Slide / spool</button><button type="button" data-mode="fly">Flywheel</button>
+</div>
+<div class="cols">
+  <div class="card">
+    <label for="motor">Motor</label><select id="motor"></select>
+    <p class="note" id="spec"></p>
+    <h3>Gear, sprocket or belt stages</h3>
+    <p class="note">Only stages added outside the motor's own gearbox.</p>
+    <div id="stages"></div>
+    <div class="actions"><button type="button" class="btn small" id="addStage">Add a stage</button></div>
+    <div class="fields">
+<div><label for="count">Number of motors</label><input id="count" type="number" min="1" step="1" inputmode="decimal"></div>
+<div><label for="volts">Voltage (V)</label><input id="volts" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="drive"><label for="wheel">Wheel diameter (mm)</label><input id="wheel" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="drive"><label for="mass">Robot mass (kg)</label><input id="mass" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="drive"><label for="mu">Wheel grip coefficient (assumed)</label><input id="mu" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="drive"><label for="dist">Distance to drive (m; 3.66 = 12 ft field)</label><input id="dist" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="arm"><label for="armLen">Arm length, pivot to load (cm)</label><input id="armLen" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="arm"><label for="armLoad">Load at the end (kg)</label><input id="armLoad" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="arm"><label for="armMass">Mass of the arm itself (kg)</label><input id="armMass" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="slide"><label for="spool">Spool diameter (mm)</label><input id="spool" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="slide"><label for="lift">Load incl. carriage (kg)</label><input id="lift" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="slide"><label for="rig">Cascade moving stages (1 = direct)</label><input id="rig" type="number" min="1" step="1" inputmode="decimal"></div>
+<div data-for="slide"><label for="travel">Travel distance (cm)</label><input id="travel" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="fly"><label for="fly">Wheel diameter (mm)</label><input id="fly" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="fly"><label for="hood">Shooter style</label><select id="hood"><option value="hood">One wheel and a hood</option><option value="dual">Two facing wheels</option></select></div>
+<div data-for="fly"><label for="transfer">Ball speed as % of wheel speed (guess)</label><input id="transfer" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="eff">Efficiency of torque (%), assumed 85</label><input id="eff" type="number" min="0" step="any" inputmode="decimal"></div>
+<div data-for="drive fly"><label for="speedEff">Loaded speed, % of free (assumed 85)</label><input id="speedEff" type="number" min="0" step="any" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div>
+    <div class="stats" id="results" aria-live="polite"></div>
+    <div id="warnings"></div>
+    <div class="card"><h2>The math, filled in</h2><ol id="steps"></ol>
+      <div class="actions"><button type="button" class="btn gold" id="copy">Copy as text</button><button type="button" class="btn" id="export">Export JSON</button><label class="btn" for="import">Import JSON</label><input type="file" id="import" accept=".json,application/json" class="sr"></div>
+      <p class="note" id="done" role="status"></p>
+      <details><summary>Show the text</summary><textarea id="text" readonly aria-label="Summary text"></textarea></details>
+    </div>
+  </div>
+</div>
+<section class="card">
+  <h2>How much to trust this</h2>
+  <p>Every result is an estimate. Motor numbers are the makers' published 12 V values; real motors, batteries and builds differ. The efficiency, speed factor, grip and ball transfer values are assumptions you can change, not measurements. The "half of stall" heat limit is a rule of thumb, not a manufacturer rating. Build it, measure it, then trust your measurement.</p>
+  <p class="note">Sources: <a href="https://www.gobilda.com/yellow-jacket-planetary-gear-motors/" target="_blank" rel="noopener">goBILDA Yellow Jacket motors</a>, <a href="https://docs.revrobotics.com/duo-build/motion/motors/hd-hex-motor" target="_blank" rel="noopener">REV HD Hex documentation</a>, <a href="https://www.revrobotics.com/rev-41-1291/" target="_blank" rel="noopener">REV-41-1291</a>, <a href="https://www.revrobotics.com/rev-41-1300/" target="_blank" rel="noopener">REV Core Hex</a>. Your inputs stay in this browser.</p>
+</section>
+</div></main>
+<footer><div class="wrap">Free and open source. Not affiliated with or endorsed by FIRST, goBILDA or REV Robotics.</div></footer>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

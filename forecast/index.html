@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Forecaster: where will your FTC team finish?</title>
+<meta name="description" content="Simulate a whole FIRST Tech Challenge qualifier or league meet thousands of times: projected ranking, captain chances and the matches that matter.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+section.card,details.card{margin-top:14px}
+textarea{width:100%;min-height:90px;padding:8px 12px;border:1px solid #888;border-radius:10px;font:inherit;font-size:16px}
+input[type=range]{border:0;padding:0;accent-color:var(--gold);background:none}
+progress{display:block;width:100%;height:12px;accent-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.tile{border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:8px 12px;background:#fff}
+.tile b{display:block;font:800 1.9rem/1.2 Montserrat,sans-serif}
+.tile span{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid #999;margin-top:22px}
+.col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.col i{display:block;width:100%;max-width:24px;background:var(--chart);border-radius:4px 4px 0 0}
+.col:hover,.col:focus{background:#fff1c2}
+.axis{display:flex;gap:2px;font-size:.68rem;color:var(--muted);text-align:center}
+.axis span{flex:1;min-width:0}
+.readout{min-height:1.6em;font-size:.88rem;margin:6px 0 0}
+.matters{list-style:none;margin:0;padding:0}
+.matters li{border-top:1px solid var(--line);padding:9px 0}
+.matters small{display:block;color:var(--muted)}
+tr.me{background:#fff1c2}
+tbody th{font-weight:600;text-align:left}
+button.pick{border:0;background:none;padding:4px 0;font:700 .9rem Inter,sans-serif;color:var(--gold-ink);text-decoration:underline;cursor:pointer}
+td small,th small{display:block;color:var(--muted);font-weight:400;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary{cursor:pointer;font-weight:700}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.xs{display:none}table{font-size:.82rem}th,td{padding:6px 4px}td small,th small{max-width:110px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../forecast/index.html" aria-current="page">Event Forecaster</a><a href="../practice/index.html">Practice Match</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../mechanism/index.html">Mechanism Calc</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<h1>Event Forecaster</h1>
+<p class="lede">Play your whole qualifier or league meet thousands of times. See where you will likely finish, what it takes to get to the top, and which matches matter.</p>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+<section class="card" aria-labelledby="h-event">
+  <h2 id="h-event">Pick your event</h2>
+  <div class="grid g3">
+    <div><label for="season">Season</label><select id="season"><option value="2026">2026-27 BIOBUZZ</option><option value="2025">2025-26 DECODE</option></select></div>
+    <div><label for="region">Region</label><select id="region" disabled></select></div>
+    <div><label for="event">Event</label><select id="event" disabled></select></div>
+  </div>
+  <div class="grid g3" id="options" style="margin-top:14px" hidden>
+    <div><label for="team">Your team</label><select id="team"></select></div>
+    <div><label for="runs">Simulations</label><select id="runs"><option value="2000">2,000 (fast)</option><option value="5000" selected>5,000</option><option value="10000">10,000 (steadier)</option></select></div>
+    <div id="roundsbox" hidden><label for="rounds">Matches per team</label><select id="rounds"><option>5</option><option>6</option></select></div>
+  </div>
+  <div id="rewind" style="margin-top:14px" hidden>
+    <label for="after" id="afterlabel">Forecast as of</label>
+    <input type="range" id="after" min="0" step="1">
+    <p class="note" id="afternote" style="margin:0"></p>
+  </div>
+  <div id="nosched" hidden>
+    <p class="status">FTC Scout has no match schedule for this event yet. Each simulation makes up a new random schedule, so this is a forecast of the field, not of your real matches.</p>
+    <label for="list">Team numbers expected (edit if needed)</label>
+    <textarea id="list" inputmode="numeric"></textarea>
+    <button type="button" class="btn small" id="uselist" style="margin-top:8px">Forecast this list</button>
+  </div>
+</section>
+<div id="status" class="status" role="status" aria-live="polite">Loading regions from FTC Scout…</div>
+<progress id="bar" max="1" value="0" aria-label="Simulation progress" hidden></progress>
+<button type="button" class="btn" id="retry" hidden>Try again</button>
+
+<div id="out" hidden>
+  <p class="note" id="context" style="margin:14px 0 0"></p>
+  <section class="card" id="mine" aria-live="polite"></section>
+  <section class="card" id="matters"></section>
+  <section class="card" id="table"></section>
+  <section class="card" id="alliances"></section>
+  <details class="card" id="games"></details>
+  <div class="actions"><button type="button" class="btn gold" id="share">Share this forecast</button></div>
+</div>
+
+<details class="card">
+  <summary>What this can and cannot know</summary>
+  <ul>
+    <li>The model only knows past scores per task for each team. It does not see defense, driver changes, repairs, new mechanisms, breakdowns, penalties that cards bring, or how two partners will work together.</li>
+    <li>Schedule luck is covered only as far as the simulation plays the matches that are on the schedule (or random ones when there is none).</li>
+    <li>Early in a season, or with teams that have few matches, the ranges are wide. That is honest, not a bug.</li>
+    <li>In back-tests on finished Illinois events, forecasting from the halfway point was usually closer to the final ranking than copying the halfway standings, but it was still off by a few places per team. Treat percentages as rough.</li>
+    <li>Captain chances assume each captain picks the strongest team left by this model and nobody declines.</li>
+  </ul>
+</details>
+<details class="card">
+  <summary>Ranking rules used</summary>
+  <p style="margin-top:12px">From the <a href="https://ftc-resources.firstinspires.org/ftc/game/manual">FIRST Tech Challenge Competition Manual</a> (2026-27 BIOBUZZ, Team Update 15; 2025-26 DECODE, <a href="https://ftc-resources.firstinspires.org/ftc/archive/2026/game/manual">final version</a>).</p>
+  <ul>
+    <li><b>Ranking points</b> (Tables 10-2 and 10-3): win 3, tie 1, plus one for each bonus. BIOBUZZ: Swarm (16 leave and park points), Pollinator 1 (4 tips), Pollinator 2 (7 tips). DECODE: Movement, Goal, Pattern.</li>
+    <li><b>Ranking order</b> (section 13.6.3, Table 13-1): average ranking points, then average match points without fouls, then average tips (DECODE: base points), then average auto points, then random.</li>
+    <li>Surrogate matches do not count; a disqualification counts as zero (13.6.2, 13.6.3).</li>
+    <li><b>League Tournaments</b> (section 14) add each team's best 10 league meet matches.</li>
+    <li><b>Alliances</b> (13.7.1, Table 13-2): 4 to 10 teams make 2 alliances, 11 to 20 make 4, 21 to 40 make 6, 41 or more make 8. League meets have no playoffs.</li>
+    <li>Approximate: bonus thresholds that a Team Update or a Premier event changes are not tracked, and random schedules do not copy the official scheduling program.</li>
+  </ul>
+</details>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Data from <a href="https://ftcscout.org">FTC Scout</a>. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="../assets/combo.js"></script>
+<script src="../simulator/regions.js"></script>
+<script src="../simulator/model.js"></script>
+<script src="../simulator/data.js"></script>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

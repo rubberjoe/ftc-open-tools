@@ -31,6 +31,13 @@ Open source under the MIT license.
   team rotation and optional recording that stays on your device.
 - **Outreach & Hours Log** (`outreach/`): log outreach events and meeting hours, merge teammates' logs and
   export portfolio-ready tables and charts.
+- **Event Forecaster** (`forecast/`): simulates the rest of an event thousands of times from the real schedule
+  and past scores: likely rank, chance of top 4 or captain, and the matches that matter most. Ranking rules and
+  back-test results are in `forecast/NOTES.md`.
+- **Practice Match** (`practice/`): official period timing with generated sound cues, tap scoring, cycle times
+  and a practice history. Works offline.
+- **Mechanism Calculator** (`mechanism/`): drivetrain, arm, slide and flywheel calculations for common FTC
+  motors with the formulas shown. Motor sources in `mechanism/SOURCES.md`.
 - **Easier to use**: type-to-search region, event and team boxes with friendly region names; links that reload
   the same view; your last season and region are remembered.
 
