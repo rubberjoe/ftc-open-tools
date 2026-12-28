@@ -16,6 +16,21 @@ Open source under the MIT license.
   back-tested accuracy.
 - **Analytics kit** (`analytics/`): privacy-first website analytics you host yourself, plus a dashboard you can
   try with randomly generated demo data.
+- **Robot Doctor** (`doctor/`): drop in the Robot Controller log and get each op mode run, what went wrong
+  (disconnects, brownouts, crashes with your own file and line, Wi-Fi drops), likely causes and what to check.
+  Patterns and their sources are listed in `doctor/PATTERNS.md`.
+- **Pit Display** (`pit/`): a full-screen pit board with a next-match countdown, partners and opponents,
+  ranking, results and a pit checklist. Refreshes every minute and works offline with the last data.
+- **Hardware Config Studio** (`config/`): load your robot configuration XML or build it port by port; get the
+  Java hardware class, printable hub labels and checks for duplicate names and I2C conflicts.
+- **Battery Tracker** (`battery/`): QR stickers for every battery, readings, a health score, a match-day
+  rotation and retire warnings. Sources in `battery/SOURCES.md`.
+- **PID Playground** (`pid/`): tune a simulated flywheel, arm and turn with live graphs and plain-language
+  hints, then copy a Java PIDF loop.
+- **Interview Trainer** (`interview/`): mock judged interviews with timers, 80 original questions by award,
+  team rotation and optional recording that stays on your device.
+- **Outreach & Hours Log** (`outreach/`): log outreach events and meeting hours, merge teammates' logs and
+  export portfolio-ready tables and charts.
 - **Easier to use**: type-to-search region, event and team boxes with friendly region names; links that reload
   the same view; your last season and region are remembered.
 

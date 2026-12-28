@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTC pit display</title>
+<meta name="description" content="A full-screen pit board for FIRST Tech Challenge: next match countdown, alliances, results, ranking and a checklist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+body.dark{--bg:#0d0d0d;--card:#1a1a1a;--ink:#f4f4f2;--muted:#b8b8b4;--line:#383836;--red:#ff8a80;--blue:#8ab4ff;--red-bg:#3a1a18;--blue-bg:#15233d;--gold-ink:#F2B705;color-scheme:dark}
+body.dark .btn:not(.gold),body.dark input,body.dark select,body.dark .chip:not(.gold),body.dark .combo ul,body.dark textarea{background:#222;color:var(--ink);border-color:#666}
+body.dark .combo li.on,body.dark .combo li[role=option]:hover{background:#4a3c00}
+body.dark .btn.gold{color:#111}
+body.dark .status{background:#2e2708;border-color:#6b5a10}body.dark .status.error{background:var(--red-bg);color:var(--red)}
+body.dark .status.busy::before{border-color:var(--ink);border-right-color:transparent}
+main{padding-top:20px}
+.wide{max-width:1600px}
+.card{margin-top:16px}
+.private{border-left:5px solid var(--gold);padding-left:14px;margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(1.4rem,3vw,2.4rem);margin:0}
+.board{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.msg{background:var(--gold);color:#111;border-radius:var(--radius);padding:12px 20px;margin-top:16px;font:800 clamp(1.3rem,3vw,2.4rem)/1.3 Montserrat,sans-serif;text-align:center;overflow-wrap:anywhere}
+.count{font:800 clamp(3.4rem,11vw,10rem)/1 Montserrat,sans-serif;font-variant-numeric:tabular-nums;margin:6px 0}
+.next h2{font-size:clamp(1.4rem,3vw,2.4rem)}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.side{border-radius:12px;padding:12px 14px;border:3px solid}
+.side.red{background:var(--red-bg);border-color:var(--red)}.side.blue{background:var(--blue-bg);border-color:var(--blue)}
+.side h3{margin:0 0 6px}.side.red h3{color:var(--red)}.side.blue h3{color:var(--blue)}
+.tm{margin-top:8px;overflow-wrap:anywhere}.tm b{font:800 clamp(1.5rem,3vw,2.6rem)/1.15 Montserrat,sans-serif;display:block}
+.tm.me b{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:5px}
+.tm span{display:block;font-size:.92rem;color:var(--muted)}
+.big{font:800 clamp(2rem,4vw,3.6rem)/1.1 Montserrat,sans-serif}
+.board table{font-size:clamp(.95rem,1.3vw,1.3rem)}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
+.list label{display:flex;gap:12px;align-items:center;flex:1;margin:0;min-height:48px;font-size:clamp(1rem,1.5vw,1.4rem);font-weight:600;overflow-wrap:anywhere;min-width:0}
+.list input{width:28px;height:28px;min-height:28px;flex:none;accent-color:var(--gold)}
+.list input:checked+span{text-decoration:line-through;color:var(--muted)}
+.editing-only{display:none}.editing .editing-only{display:inline-flex}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1;min-width:0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+body.full>header,body.full>footer,body.full #intro{display:none}
+body.full .wide{max-width:none}
+@media (max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.sides{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../pit/index.html" aria-current="page">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap wide">
+<div class="bar">
+  <h1 id="title">Pit Display</h1>
+  <div class="chips">
+    <button type="button" class="btn small" id="change" hidden aria-expanded="false" aria-controls="setup">Change team</button>
+    <button type="button" class="btn small" id="refresh" hidden>Refresh</button>
+    <button type="button" class="btn small" id="theme" aria-pressed="false">Dark theme</button>
+    <button type="button" class="btn small" id="full">Fullscreen</button>
+  </div>
+</div>
+<div id="intro">
+  <p class="lede" style="margin-top:12px">Put your next match, alliances, ranking and pit checklist on a TV or laptop.</p>
+  <p class="private"><b>Your checklist and settings stay in this browser.</b> Match data comes from <a href="https://ftcscout.org">FTC Scout</a>; only the season and event you pick are sent to ask for it.</p>
+</div>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+
+<section class="card" id="setup" aria-labelledby="h-setup">
+  <h2 id="h-setup">Choose your event and team</h2>
+  <div class="grid g4">
+    <div><label for="season">Season</label><select id="season"></select></div>
+    <div><label for="region">Region</label><select id="region" disabled></select></div>
+    <div><label for="event">Event</label><select id="event" disabled></select></div>
+    <div><label for="team">Your team</label><select id="team" disabled></select></div>
+  </div>
+  <div class="actions"><button type="button" class="btn gold" id="show" disabled>Show board</button></div>
+</section>
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+<div id="msg" class="msg" hidden></div>
+
+<div class="board">
+  <div id="data"></div>
+  <div>
+    <section class="card" id="checkcard" aria-labelledby="h-check">
+      <div class="bar"><h2 id="h-check" style="margin:0">Checklist</h2><button type="button" class="btn small" id="clear">Uncheck all</button></div>
+      <ul class="list" id="list"></ul>
+      <details id="edit"><summary>Edit checklist and message</summary>
+        <form class="row" id="addform"><label for="newitem" class="sr">New checklist item</label><input id="newitem" maxlength="100" placeholder="Add an item"><button class="btn" type="submit">Add</button></form>
+        <label for="message" style="margin-top:12px">Message shown across the top</label><input id="message" maxlength="140" placeholder="Come ask us about our robot!">
+        <div class="actions"><button type="button" class="btn small" id="export">Export JSON</button><label class="btn small" for="import" style="margin:0">Import JSON</label><input type="file" id="import" accept=".json,application/json" class="sr"></div>
+      </details>
+    </section>
+  </div>
+</div>
+</div></main>
+<footer><div class="wrap">Unofficial. Not affiliated with FIRST. Scheduled times and results can lag or change: the field, queuers and event announcements are what count. Data from FTC Scout.</div></footer>
+<script src="../simulator/regions.js"></script>
+<script src="../simulator/data.js"></script>
+<script src="../assets/combo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

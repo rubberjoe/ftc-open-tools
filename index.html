@@ -19,58 +19,45 @@
 .wide{grid-column:1/-1}
 .feature{border:2px solid var(--ink);border-top:6px solid var(--gold);position:relative}
 .tag{position:absolute;top:16px;right:16px;margin:0;background:var(--gold);border-radius:999px;padding:0 12px;font:700 .75rem/1.9 Montserrat,sans-serif}
+.g3{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:600px){.g3{grid-template-columns:1fr}}
+h2.group{margin:34px 0 2px}#tools .card h3{margin:0 0 6px;font-size:1.15rem}#tools .card{display:flex;flex-direction:column}#tools .card .btn{margin-top:auto;align-self:flex-start}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html">FTC <span>Open Tools</span></a>
-  <nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="portfolio/index.html">Portfolio Checker</a><a href="simulator/index.html">Simulator</a><a href="simulator/index.html?mode=pick">Alliance Picker</a><a href="match-plan/index.html">Match Plan</a><a href="analytics/index.html">Analytics</a></nav>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="match-plan/index.html">Match Plan</a><a href="simulator/index.html" data-mode="sim">Simulator</a><a href="simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="pit/index.html">Pit Display</a><a href="doctor/index.html">Robot Doctor</a><a href="config/index.html">Config Studio</a><a href="battery/index.html">Batteries</a><a href="pid/index.html">PID Playground</a><a href="portfolio/index.html">Portfolio Checker</a><a href="interview/index.html">Interview</a><a href="outreach/index.html">Outreach Log</a><a href="analytics/index.html">Analytics</a></nav>
 </div></header>
 <main id="main"><div class="wrap">
 
 <h1>Free tools for every FTC team</h1>
-<p class="lede">Built by a team for its own season, then cleaned up so any <i>FIRST</i> Tech Challenge team can use them. No accounts, nothing to install.</p>
-<div class="grid g2 tools">
-  <section class="card feature wide">
-    <p class="tag">New</p>
-    <h2>Match Plan</h2>
-    <p class="why">Agree on who does what with your partner in 60 seconds.</p>
-    <ol><li>Choose your event, your team and your partner (or your next scheduled match).</li><li>Get a one-screen plan for auto, teleop and endgame, with three lines to say out loud.</li><li>Text it to your partner or print it.</li></ol>
-    <a class="btn gold" href="match-plan/index.html">Plan a match</a>
-  </section>
-  <section class="card feature">
-    <p class="tag">New</p>
-    <h2>Portfolio Checker</h2>
-    <p class="why">Find rule problems while you can still fix them.</p>
-    <ol><li>Drop in your portfolio PDF. It never leaves your device.</li><li>Get pass, check or fail for the A201 rules, with page numbers.</li><li>See which pages speak to which award.</li></ol>
-    <a class="btn gold" href="portfolio/index.html">Check a portfolio</a>
-  </section>
-  <section class="card feature">
-    <p class="tag">New</p>
-    <h2>Robot Doctor</h2>
-    <p class="why">Find out why your robot stopped.</p>
-    <ol><li>Drop in the Robot Controller log. It never leaves your device.</li><li>See each op mode run and what went wrong in it.</li><li>Get likely causes, what to check, and the line of your code that crashed.</li></ol>
-    <a class="btn gold" href="doctor/index.html">Diagnose a log</a>
-  </section>
-  <section class="card">
-    <h2>Alliance Picker</h2>
-    <p class="why">Know who to pick before your name is called.</p>
-    <ol><li>Choose your event and your team.</li><li>Every other team is ranked by your chance of winning together.</li><li>See what each partner adds, and mark teams as taken.</li></ol>
-    <a class="btn gold" href="simulator/index.html?mode=pick">Rank partners</a>
-  </section>
-  <section class="card">
-    <h2>Match simulator</h2>
-    <p class="why">Plan for your next match, not just hope.</p>
-    <ol><li>Choose an event and four teams.</li><li>Get predicted scores, win chance and where the points come from.</li><li>Share the link with your drive team.</li></ol>
-    <a class="btn gold" href="simulator/index.html">Open the simulator</a>
-  </section>
-  <section class="card">
-    <h2>Analytics kit</h2>
-    <p class="why">Show sponsors and judges real reach numbers, privately.</p>
-    <ol><li>Add a small snippet to your team website.</li><li>Run your own Cloudflare Worker and database.</li><li>Read totals on a dashboard: no cookies, names or stored IP addresses.</li></ol>
-    <a class="btn gold" href="analytics/index.html">Try the demo dashboard</a>
-  </section>
+<p class="lede">Built by a team for its own season, then cleaned up so any <i>FIRST</i> Tech Challenge team can use them. No accounts, nothing to install. 12 tools for match day, the robot and the awards.</p>
+<div id="tools">
+<h2 class="group">Match day</h2>
+<p class="note">Plan, scout and run your matches.</p>
+<div class="grid g3 tools">
+  <section class="card feature"><p class="tag">New</p><h3>Match Plan</h3><p class="why">Agree on who does what with your partner in 60 seconds.</p><ol><li>Choose your event, your team and your partner (or your next match).</li><li>Get a one-screen plan for auto, teleop and endgame.</li><li>Text it to your partner or print it.</li></ol><a class="btn gold" href="match-plan/index.html">Plan a match</a></section>
+  <section class="card feature"><h3>Match Simulator</h3><p class="why">Predicted scores and win chance from real match data.</p><ol><li>Choose an event and four teams.</li><li>See where the points come from.</li><li>Share the link with your drive team.</li></ol><a class="btn gold" href="simulator/index.html">Open the simulator</a></section>
+  <section class="card feature"><h3>Alliance Picker</h3><p class="why">Know who to pick before your name is called.</p><ol><li>Choose your event and your team.</li><li>Every team is ranked by your chance of winning together.</li><li>Mark teams as taken as picks happen.</li></ol><a class="btn gold" href="simulator/index.html?mode=pick">Rank partners</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>Pit Display</h3><p class="why">A full-screen board for your pit TV.</p><ol><li>Next-match countdown with partners and opponents.</li><li>Ranking, results and a pit checklist.</li><li>Refreshes itself and works offline.</li></ol><a class="btn gold" href="pit/index.html">Open the pit board</a></section>
+</div>
+<h2 class="group">Robot</h2>
+<p class="note">Keep the robot healthy and tuned.</p>
+<div class="grid g3 tools">
+  <section class="card feature"><p class="tag">New</p><h3>Robot Doctor</h3><p class="why">Find out why your robot stopped.</p><ol><li>Drop in the Robot Controller log. It never leaves your device.</li><li>See each op mode run and what went wrong.</li><li>Get likely causes and the line of code that crashed.</li></ol><a class="btn gold" href="doctor/index.html">Diagnose a log</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>Hardware Config Studio</h3><p class="why">See what is plugged into every port.</p><ol><li>Load your robot configuration or build it port by port.</li><li>Catch duplicate names and conflicts.</li><li>Get the Java hardware class and printable hub labels.</li></ol><a class="btn gold" href="config/index.html">Open Config Studio</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>Battery Tracker</h3><p class="why">Find weak batteries before they cost a match.</p><ol><li>Print a QR sticker for each battery.</li><li>Log readings and get a health score.</li><li>Know which battery goes in next.</li></ol><a class="btn gold" href="battery/index.html">Track batteries</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>PID Playground</h3><p class="why">Learn PIDF tuning without breaking anything.</p><ol><li>Tune a simulated flywheel, arm and turn.</li><li>Watch overshoot, settling and recovery live.</li><li>Copy the Java loop for your robot.</li></ol><a class="btn gold" href="pid/index.html">Start tuning</a></section>
+</div>
+<h2 class="group">Awards</h2>
+<p class="note">Portfolio, interview and outreach.</p>
+<div class="grid g3 tools">
+  <section class="card feature"><p class="tag">New</p><h3>Portfolio Checker</h3><p class="why">Find rule problems while you can still fix them.</p><ol><li>Drop in your portfolio PDF. It never leaves your device.</li><li>Pass, check or fail for the A201 rules, with page numbers.</li><li>See which pages speak to which award.</li></ol><a class="btn gold" href="portfolio/index.html">Check a portfolio</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>Interview Trainer</h3><p class="why">Practice the judged interview until it feels easy.</p><ol><li>Mock interviews with timers and 80 questions by award.</li><li>Rotates who answers so everyone practices.</li><li>Optional recording that stays on your device.</li></ol><a class="btn gold" href="interview/index.html">Practice</a></section>
+  <section class="card feature"><p class="tag">New</p><h3>Outreach & Hours Log</h3><p class="why">Prove your outreach with real numbers.</p><ol><li>Log events, hours and people reached.</li><li>Merge teammates’ logs.</li><li>Export portfolio-ready tables and charts.</li></ol><a class="btn gold" href="outreach/index.html">Open the log</a></section>
+  <section class="card feature"><h3>Analytics Kit</h3><p class="why">Show sponsors and judges real reach numbers, privately.</p><ol><li>Add a small snippet to your team website.</li><li>Run your own free Cloudflare Worker.</li><li>No cookies, names or stored IP addresses.</li></ol><a class="btn gold" href="analytics/index.html">Try the demo</a></section>
+</div>
 </div>
 <section style="margin-top:36px">
   <h2>Open source</h2>

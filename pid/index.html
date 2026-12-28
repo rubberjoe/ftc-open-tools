@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PID Playground | FTC Open Tools</title>
+<meta name="description" content="Practice PIDF tuning for FTC flywheels, arms and turns in a safe simulator, then copy the Java.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+canvas{display:block;width:100%}
+#plotY{height:260px}#plotU{height:110px}#mech{height:220px}
+.legend{font-size:.82rem;color:var(--muted);margin:0 0 4px}
+.legend i{display:inline-block;width:22px;border-top:3px solid #a87b00;vertical-align:middle;margin:0 4px 0 10px}
+.legend i.sp{border-top:2px dashed #111}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.tile span,.tile small{display:block;font-size:.78rem;color:var(--muted)}
+.tile b{display:block;font:800 1.4rem Montserrat,sans-serif}
+.tile.bad small{color:var(--red)}
+.sl{margin-bottom:6px}
+.sl label{display:flex;justify-content:space-between;gap:8px;margin:0}
+.sl output{font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:#a87b00;min-height:32px}
+label.inline{display:flex;gap:8px;align-items:center;font-weight:400;min-height:36px;margin:0}
+label.inline input{width:20px;min-height:20px;flex:none}
+pre{background:#111;color:#f4f4f0;border-radius:10px;padding:14px;overflow:auto;max-height:460px;font:13px/1.55 ui-monospace,Consolas,monospace}
+dt{font:700 .95rem Montserrat,sans-serif}
+dd{margin:0 0 10px}
+.gap{margin-top:16px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#plotY{height:220px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../pid/index.html" aria-current="page">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<h1>PID Playground</h1>
+<p class="lede">Break a flywheel, an arm and a turn as often as you like, before you tune the real one.</p>
+<p class="note">A simplified simulator with made-up constants. It builds intuition; your robot will need different numbers. Nothing is uploaded; settings are saved only if you press Save.</p>
+<div class="tabs" role="group" aria-label="System"><button data-sys="fly" aria-pressed="true">Flywheel</button><button data-sys="arm" aria-pressed="false">Arm</button><button data-sys="turn" aria-pressed="false">Turn</button></div>
+<p class="note" style="margin-bottom:6px">Try a preset:</p><div class="chips" id="presets" style="margin-bottom:16px"></div>
+<div class="cols">
+  <div>
+    <section class="card">
+      <p class="legend"><i class="sp"></i>setpoint<i></i>actual <span id="now" style="display:block"></span></p>
+      <canvas id="plotY" role="img" aria-label="Plot of setpoint and actual value over time. The numbers below summarize it."></canvas>
+      <p class="legend">Motor power (-1 to 1)</p>
+      <canvas id="plotU" role="img" aria-label="Plot of motor power over time"></canvas>
+      <button class="btn small" id="replay">Replay</button>
+    </section>
+    <div class="tiles" id="metrics" aria-live="polite"></div>
+    <div class="status" style="margin:0 0 16px"><b>What to change next:</b> <span id="hint" aria-live="polite"></span></div>
+    <section class="card"><canvas id="mech" role="img" aria-label="Animation of the simulated mechanism"></canvas></section>
+  </div>
+  <div>
+    <section class="card"><h2>Gains</h2><div id="gains"></div>
+      <label class="inline"><input type="checkbox" id="limit" checked> Limit integral to 0.25 power</label></section>
+    <section class="card gap"><h2>Conditions</h2><div id="world"></div>
+      <label class="inline"><input type="checkbox" id="disturb" checked> <span>At 3 s, <span id="hitname"></span></span></label>
+      <div class="actions"><button class="btn small" id="save">Save</button><button class="btn small" id="export">Export JSON</button><label class="btn small" for="file">Import</label><input class="sr" type="file" id="file" accept=".json"></div>
+      <p class="note" id="saved" role="status"></p></section>
+  </div>
+</div>
+<section class="card gap"><h2>Java for your OpMode</h2><button class="btn gold" id="copy">Copy</button><pre id="java" tabindex="0" aria-label="Java PIDF code"></pre></section>
+<section class="card gap"><h2>What the words mean</h2><dl>
+  <dt>Setpoint and error</dt><dd>The setpoint is where you want to be. Error is setpoint minus where you are now.</dd>
+  <dt>kP (proportional)</dt><dd>Push harder the farther you are from the target. Too much makes it swing back and forth.</dd>
+  <dt>kI (integral)</dt><dd>Adds up error over time to close a leftover gap. Too much, or too long, builds up "windup" and overshoots.</dd>
+  <dt>kD (derivative)</dt><dd>Brakes when you are approaching fast. Too much makes noisy sensors shake the motor.</dd>
+  <dt data-term="fly">kV or kF (velocity feedforward)</dt><dd data-term="fly">The power you expect a speed to need, applied before any error happens.</dd>
+  <dt>kS (static friction)</dt><dd>A small fixed push to overcome friction.</dd>
+  <dt data-term="arm">kG (gravity)</dt><dd data-term="arm">The power that holds the arm against gravity. It is largest when the arm is level, so it is multiplied by the cosine of the angle.</dd>
+  <dt>Loop time</dt><dd>How often your code updates. Slower loops react later and oscillate sooner.</dd>
+  <dt>Overshoot, settling, recovery</dt><dd>How far past the target it goes, how long until it stays close, and how long to get back after being disturbed.</dd>
+</dl></section>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="sim.js"></script>
+</body>
+</html>

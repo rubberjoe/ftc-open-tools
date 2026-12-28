@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Config Studio | FTC Open Tools</title>
+<meta name="description" content="Read or build an FTC robot configuration, check ports, and generate Java, XML and port labels.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.drop{border:2px dashed #888;border-radius:var(--radius);padding:16px;background:#fff}
+.drop.over{border-color:var(--gold);background:#fff6da}
+textarea{width:100%;min-height:96px;padding:8px 12px;border:1px solid #888;border-radius:10px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}
+.row>div{flex:1 1 180px}
+.hub{margin-bottom:16px}
+.hubhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.hubhead h2{margin:0 8px 8px 0}
+.hubhead .addr{width:100px}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0;min-width:0}
+legend{font:700 .85rem Montserrat,sans-serif}
+.port{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
+.pn{font-weight:700;text-align:center}
+input:disabled{background:#f4f4f1}
+.cam{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+.cam>div{flex:1 1 180px}
+pre{background:#111;color:#f4f4f0;border-radius:10px;padding:14px;overflow:auto;max-height:520px;font:13px/1.55 ui-monospace,Consolas,monospace}
+#checks{padding-left:18px;margin:12px 0 0}
+#checks li{margin-bottom:4px}
+#checks .error{color:var(--red)}
+#checks .info{color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:center;font-weight:400;font-size:.95rem;min-height:36px}
+.chk input,.inline input{width:20px;min-height:20px;flex:none}
+.chk ul{list-style:none;padding:0}
+label.inline{display:flex;gap:8px;align-items:center;margin:0}
+.labels{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:12px 0}
+.label{width:var(--label-w,100mm);max-width:100%;border:2px solid #000;border-radius:6px;background:#fff;padding:6px;break-inside:avoid}
+.label h3{font-size:10pt;margin:0 0 4px}
+.label th,.label td{font-size:8.5pt;line-height:1.2;padding:2px 4px;text-align:left;border:1px solid #000}
+.label th{width:24%;white-space:nowrap}
+.label span{color:#444;font-size:7.5pt}
+@media (max-width:760px){.groups{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.port{grid-template-columns:22px minmax(0,1fr)}.port .pn{grid-row:span 2}.port input{grid-column:2}}
+@media print{.top,footer,.noprint,.skip{display:none!important}body{background:#fff}main{padding:0}.card{border:0;padding:0}.label{max-width:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html" aria-current="page">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="noprint">
+<h1>Hardware Config Studio</h1>
+<p class="lede">See what is plugged into every port, catch wiring mistakes, and get the Java hardware class and port labels from one place.</p>
+<p class="note">Everything stays in this browser (saved automatically in local storage). Nothing is uploaded. Export a project file to move it to another computer.</p>
+
+<section class="drop" id="drop" aria-label="Load a configuration">
+  <h2>Start from your robot's config</h2>
+  <p class="note">Drop a config <code>.xml</code> (on a Control Hub it is in <code>/sdcard/FIRST/</code>) or a project <code>.json</code> here, or paste the XML.</p>
+  <label for="paste">Paste XML</label>
+  <textarea id="paste" spellcheck="false" placeholder="&lt;Robot type=&quot;FirstInspires-FTC&quot;&gt; ..."></textarea>
+  <div class="actions">
+    <button class="btn gold" id="parse">Load pasted XML</button>
+    <label class="btn" for="file">Choose file</label><input class="sr" type="file" id="file" accept=".xml,.json">
+    <button class="btn" id="sample">Sample robot</button>
+    <button class="btn" id="blank">Start empty</button>
+    <button class="btn" id="export">Export project</button>
+  </div>
+</section>
+<div id="msg" class="status" role="status" hidden></div>
+
+<div class="row"><div><label for="rname">Configuration name</label><input id="rname"></div></div>
+<section class="card" style="margin-bottom:16px" aria-labelledby="ch"><h2 id="ch">Checks</h2><div id="summary" class="chips"></div>
+<details open><summary>Details</summary><ul id="checks"></ul></details></section>
+
+<div class="tabs" role="group" aria-label="View">
+  <button data-tab="build" aria-pressed="true">Ports</button><button data-tab="java" aria-pressed="false">Java</button><button data-tab="xml" aria-pressed="false">XML</button><button data-tab="labels" aria-pressed="false">Labels</button>
+</div>
+</div>
+
+<div data-panel="build" class="noprint">
+  <div id="hubs"></div>
+  <div class="actions" style="margin:0 0 16px"><button class="btn" id="addExp">Add Expansion Hub</button><button class="btn" id="addServo">Add Servo Hub</button></div>
+  <section class="card"><h2>Webcams</h2><div id="cams"></div><button class="btn small" id="addCam">Add webcam</button></section>
+</div>
+
+<div data-panel="java" class="noprint" hidden>
+  <div class="row"><label class="inline"><input type="checkbox" id="stubs" checked> Include motor direction, run mode and brake lines</label></div>
+  <button class="btn gold" id="copyJava">Copy</button>
+  <pre id="java" tabindex="0" aria-label="Generated Java"></pre>
+  <p class="note">Put this in <code>TeamCode</code>, then call <code>init(hardwareMap)</code> from your OpMode. Device classes follow FTC SDK 12.0; Pinpoint and OTOS drivers need a recent SDK.</p>
+</div>
+
+<div data-panel="xml" class="noprint" hidden>
+  <div class="actions"><button class="btn gold" id="dlXml">Download XML</button><button class="btn" id="copyXml">Copy</button></div>
+  <pre id="xml" tabindex="0" aria-label="Generated XML"></pre>
+  <p class="note">The layout follows the reader and writer in FTC SDK 12.0, but we have not tested a generated file on every hub setup. Keep your current config: copy this one to <code>/sdcard/FIRST/</code> under a new name, then select it in <b>Configure Robot</b> on the Driver Station and check the devices.</p>
+</div>
+
+<div data-panel="labels" hidden>
+  <div class="noprint row"><div style="flex:0 1 180px"><label for="lw">Label width (mm)</label><input id="lw" type="number" value="100" min="50" max="190"></div><button class="btn gold" id="print">Print labels and checklist</button></div>
+  <p class="note noprint">Print at 100% scale, cut out each table and tape it on its hub. Measure your mounted hub first and set the width to fit.</p>
+  <div class="labels" id="labels"></div>
+  <section class="chk"><h2>Wiring checklist</h2><ul id="checklist"></ul></section>
+</div>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

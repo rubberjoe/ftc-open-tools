@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Tracker | FTC Open Tools</title>
+<meta name="description" content="Track FTC robot battery health, print QR stickers and pick the next battery on match day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:8px}
+label.inline{display:flex;gap:8px;align-items:center;min-height:44px;margin:0}
+label.inline input{width:20px;min-height:20px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+.head h2{margin:0;font-size:1.6rem;scroll-margin-top:20px}
+.score{margin-left:auto;font:800 2.2rem Montserrat,sans-serif}
+.score small{font-size:1rem;color:var(--muted)}
+button.link{background:none;border:0;padding:6px 0;min-height:32px;color:var(--gold-ink);font:700 .95rem Inter,sans-serif;text-decoration:underline;cursor:pointer}
+tr.sel{background:#fff6da}
+.charts{margin:16px 0}
+.charts svg{width:100%;height:auto;font-size:11px;fill:var(--muted)}
+.big{font:800 clamp(2.4rem,12vw,4.5rem)/1.1 Montserrat,sans-serif;margin:0 0 .2em}
+#next{text-align:center;border:2px solid var(--ink);border-top:6px solid var(--gold)}
+#charging{list-style:none;padding:0}
+#charging li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.stickers{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.sticker{display:flex;align-items:center;gap:10px;width:80mm;max-width:100%;border:1px solid #000;border-radius:6px;background:#fff;padding:8px;break-inside:avoid}
+.sticker svg{width:28mm;height:28mm;flex:none}
+.sticker strong{display:block;font:800 22pt/1.1 Montserrat,sans-serif;overflow-wrap:anywhere}
+.sticker span{display:block;font-size:8pt}
+.gap{margin-bottom:16px}
+@media (max-width:760px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}#fleet th,#fleet td{padding:6px 3px;font-size:.8rem}#fleet th:nth-child(5),#fleet td:nth-child(5){display:none}}
+@media print{.top,footer,.noprint,.skip{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html" aria-current="page">Batteries</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="noprint">
+<h1>Battery Tracker</h1>
+<p class="lede">Find the weak battery before it costs you a match, and always know which one goes in next.</p>
+<p class="note">Your log stays in this browser (local storage). Nothing is uploaded. It is not shared between devices, so keep one team device for it and export backups.</p>
+<div class="actions" style="margin:0 0 16px">
+  <button class="btn" id="demo">Demo data</button><button class="btn" id="expJson">Export JSON</button><button class="btn" id="expCsv">Export CSV</button>
+  <label class="btn" for="file">Import JSON or CSV</label><input class="sr" type="file" id="file" accept=".json,.csv">
+</div>
+<div id="msg" class="status" role="status" hidden></div>
+<div class="tabs" role="group" aria-label="View"><button data-tab="fleet" aria-pressed="true">Batteries</button><button data-tab="match" aria-pressed="false">Match day</button><button data-tab="labels" aria-pressed="false">Stickers</button></div>
+</div>
+
+<div data-panel="fleet" class="noprint">
+  <div id="alerts"></div>
+  <form id="addform" class="card gap"><h2>Add a battery</h2><div class="fields">
+    <div><label for="name">Name or number</label><input id="name" name="name" maxlength="20" required></div>
+    <div><label for="type">Type</label><input id="type" name="type" list="types" maxlength="60"><datalist id="types"><option value="REV 12V Slim 3000mAh NiMH"><option value="goBILDA 12V 3000mAh NiMH"><option value="TETRIX MAX 12V 3000mAh NiMH"></datalist></div>
+    <div><label for="purchased">Purchase date</label><input id="purchased" name="purchased" type="date"></div>
+    <button class="btn gold">Add</button>
+  </div></form>
+  <div class="grid g2 gap">
+    <section class="card"><h2>Best for eliminations</h2><div id="best"></div><p class="note">Lowest internal resistance first, following goBILDA's advice.</p></section>
+    <section class="card"><label for="draw">How hard does your robot draw power?</label><select id="draw"><option value="low">Light (retire above 200 mΩ)</option><option value="average">Average (retire above 160 mΩ)</option><option value="high">Heavy (retire above 130 mΩ)</option></select><p class="note" style="margin-top:8px">Limits are goBILDA's guidance for its battery analyzer. Other testers can read differently. <a href="SOURCES.md">Sources</a>. The 0-100 score is our own rule of thumb, not an official rating.</p></section>
+  </div>
+  <section class="card gap"><h2>All batteries</h2><div id="fleet"></div></section>
+  <div id="detail" hidden></div>
+</div>
+
+<div data-panel="match" class="noprint" hidden>
+  <section class="card gap" id="next" aria-live="polite"></section>
+  <section class="card"><label for="rotate">Pick order</label><select id="rotate"><option value="best">Lowest internal resistance first (good for eliminations)</option><option value="rest">Longest since last used</option><option value="even">Spread matches evenly</option></select><h2 style="margin-top:16px">Charger status</h2><ul id="charging"></ul><p class="note">Charge at the rate your battery maker recommends, and let packs cool before and after charging.</p></section>
+</div>
+
+<div data-panel="labels" hidden>
+  <div class="noprint"><button class="btn gold" id="print">Print stickers</button><p class="note">Each QR code opens this page at that battery. It shows the log only on a device that holds your data. Print from the hosted site, not a local copy, so the link works on a phone.</p></div>
+  <div class="stickers" id="stickers"></div>
+</div>
+</div></main>
+<footer><div class="wrap">Made by FIRST Tech Challenge Team 38765 Rubber Ducks (Glen Ellyn, IL). Open source under the MIT license. Not affiliated with or endorsed by <i>FIRST</i>.</div></footer>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

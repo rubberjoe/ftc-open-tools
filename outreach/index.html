@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTC outreach and hours log</title>
+<meta name="description" content="Log outreach events and meeting hours for your FTC team and export portfolio-ready numbers. Data stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.card{margin-top:16px}
+.private{border-left:5px solid var(--gold);padding-left:14px}
+textarea{width:100%;padding:8px 12px;border:1px solid #888;border-radius:10px;font:inherit;min-height:70px}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;font-size:.95rem;min-height:40px;margin:0}.check input{width:20px;height:20px;min-height:20px;flex:none}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 16px;margin:6px 0}
+.people div{display:flex;gap:8px;align-items:center}.people input[type=number]{width:80px;flex:none}.people .check{flex:1;min-width:0;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:12px;background:#fff}
+.tile b{display:block;font:800 1.8rem/1.2 Montserrat,sans-serif}.tile span{font-size:.82rem;color:var(--muted)}
+.bars{list-style:none;padding:0;margin:0}
+.bars li{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:8px;align-items:center;margin:6px 0;font-size:.85rem}
+.bars i{display:block;height:14px;background:var(--chart);border-radius:0 4px 4px 0;min-width:2px}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.log td,.log th{text-align:left;vertical-align:top}
+.log td{overflow-wrap:anywhere}
+.log .btn{margin:0 4px 4px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+#printsheet{display:none}
+@media (max-width:600px){.log thead{display:none}.log,.log tbody,.log tr,.log td{display:block}.log tr{border-bottom:1px solid var(--line);padding:10px 0}.log td{border:0;padding:2px 0}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bars li{grid-template-columns:100px minmax(0,1fr) 46px}}
+@media print{body>*:not(#printsheet){display:none!important}body{background:#fff}#printsheet{display:block;font-size:11pt}#printsheet table{font-size:10pt;margin-bottom:10pt}#printsheet h1{font-size:18pt}#printsheet h2{font-size:12pt}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html">FTC <span>Open Tools</span></a>
+  <nav aria-label="Main"><a href="../index.html">Home</a><a href="../match-plan/index.html">Match Plan</a><a href="../simulator/index.html" data-mode="sim">Simulator</a><a href="../simulator/index.html?mode=pick" data-mode="pick">Alliance Picker</a><a href="../pit/index.html">Pit Display</a><a href="../doctor/index.html">Robot Doctor</a><a href="../config/index.html">Config Studio</a><a href="../battery/index.html">Batteries</a><a href="../pid/index.html">PID Playground</a><a href="../portfolio/index.html">Portfolio Checker</a><a href="../interview/index.html">Interview</a><a href="../outreach/index.html" aria-current="page">Outreach Log</a><a href="../analytics/index.html">Analytics</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<h1>Outreach &amp; Hours Log</h1>
+<p class="lede">Write it down when it happens, then export the numbers for your portfolio.</p>
+<p class="private"><b>Your log stays in this browser.</b> Nothing is uploaded. Back it up or share it with teammates as a file. Use first names only (A201 asks teams to limit personal information).</p>
+<noscript><p class="status error">This tool needs JavaScript.</p></noscript>
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+<section class="card" aria-labelledby="h-team">
+  <h2 id="h-team">Team members</h2>
+  <label for="members">First names, separated by commas</label><input id="members" placeholder="Alex, Sam, Riley" autocomplete="off">
+  <div class="actions"><button type="button" class="btn" id="demo">Add sample data</button><button type="button" class="btn" id="nodemo" hidden>Remove sample data</button></div>
+</section>
+
+<section class="card" aria-labelledby="h-form">
+  <h2 id="h-form">Add to the log</h2>
+  <div class="tabs" role="group" aria-label="Entry type"><button type="button" id="k-event" aria-pressed="true">Outreach event</button><button type="button" id="k-meeting" aria-pressed="false">Team meeting</button></div>
+  <form id="form">
+    <div class="grid g3">
+      <div><label for="date">Date</label><input type="date" id="date" required></div>
+      <div class="ev"><label for="name">Event name</label><input id="name" maxlength="120"></div>
+      <div class="ev"><label for="type">Type</label><select id="type"></select></div>
+      <div class="ev"><label for="length">Event length (hours)</label><input type="number" id="length" min="0" max="200" step="0.25" inputmode="decimal"></div>
+      <div class="ev"><label for="reached">People reached</label><input type="number" id="reached" min="0" max="10000000" step="1" inputmode="numeric"></div>
+      <div class="ev"><label for="partner">Partner organization</label><input id="partner" maxlength="120"></div>
+      <div class="mt" hidden><label for="from">Start time</label><input type="time" id="from"></div>
+      <div class="mt" hidden><label for="to">End time</label><input type="time" id="to"></div>
+    </div>
+    <fieldset style="border:0;padding:0;margin:14px 0 0"><legend style="font-weight:600;font-size:.85rem" id="wholabel">Who took part, and hours each</legend>
+      <div class="people" id="people"></div></fieldset>
+    <label for="notes">Notes (what happened, what people did, what you would change)</label><textarea id="notes" maxlength="2000"></textarea>
+    <label class="check ev"><input type="checkbox" id="photo"> We took a photo</label>
+    <div class="actions"><button class="btn gold" type="submit" id="submit">Add event</button><button class="btn" type="button" id="cancel" hidden>Cancel edit</button></div>
+    <p id="formerr" class="note" role="alert" style="color:var(--red)"></p>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="h-dash">
+  <h2 id="h-dash">Dashboard</h2>
+  <label for="period">Counting period</label><select id="period" style="max-width:360px"><option value="2026">Since January 1, 2026 (A201.E)</option><option value="all">Everything in the log</option></select>
+  <p class="note" style="margin-top:6px">A201.E: a portfolio must only include progress, challenges and accomplishments since January 1, 2026 (2026-27 season).</p>
+  <div class="tiles" id="tiles"></div>
+  <div id="charts" class="grid g2" style="margin-top:18px"></div>
+  <details style="margin-top:14px"><summary>Show as table, and hours per member</summary><div id="tables"></div></details>
+  <div class="actions">
+    <button type="button" class="btn gold" id="png">Portfolio summary PNG</button>
+    <button type="button" class="btn" id="csv">CSV</button>
+    <button type="button" class="btn" id="print">Print one-page summary</button>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-log">
+  <h2 id="h-log">Log</h2>
+  <div class="scroll" id="log"></div>
+</section>
+
+<section class="card" aria-labelledby="h-file">
+  <h2 id="h-file">Backup and share</h2>
+  <p class="note">Teammates log on their own devices, send you a file, and you merge it. The same entry is never counted twice; the newest edit wins, including deletions.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="backup">Download backup</button>
+    <button type="button" class="btn" id="share">Share with a teammate</button>
+    <label class="btn" for="merge" style="margin:0">Merge a teammate's file</label><input type="file" id="merge" accept=".json,application/json" class="sr">
+    <label class="btn" for="restore" style="margin:0">Restore backup (replace)</label><input type="file" id="restore" accept=".json,application/json" class="sr">
+  </div>
+</section>
+</div></main>
+<footer><div class="wrap">Unofficial tool. Not affiliated with or endorsed by FIRST. Check the Outreach Terms and Definitions document before you use words like "reached" or "started a team" (Manual Section 6.1.4). Your data stays in your browser.</div></footer>
+<div id="printsheet"></div>
+<script src="app.js"></script>
+</body>
+</html>
